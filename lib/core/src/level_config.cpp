@@ -42,10 +42,11 @@ const MelodyStep* level_melody(Level level, int& stepCount) {
 }
 
 static void to_lower(char* buf, int size, const char* src) {
-  for (int i = 0; i < size - 1 && src[i]; i++) {
+  int i = 0;
+  for (; i < size - 1 && src[i]; i++) {
     buf[i] = (char)tolower((unsigned char)src[i]);
   }
-  buf[size - 1] = '\0';
+  buf[i] = '\0';
 }
 
 Level parse_level(const char* str) {
