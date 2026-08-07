@@ -209,8 +209,12 @@ void loop() {
   }
 
   // WiFi connection management
+  static int s_wifiFailCount = 0;
+  static const int WIFI_FAIL_TO_PORTAL = 30;  // fail 30 times -> back to portal
+
   if (s_ds.state != STATE_SETUP) {
     if (WiFi.status() == WL_CONNECTED) {
+      s_wifiFailCount = 0;  // reset on success
       if (!s_wifiOk) {
         s_wifiOk = true;
         if (s_ds.state == STATE_LIST) redraw_list();
@@ -226,8 +230,14 @@ void loop() {
         s_mqttOk = false;
         if (s_ds.state == STATE_LIST) redraw_list();
       }
+      s_wifiFailCount++;
+      if (s_wifiFailCount >= WIFI_FAIL_TO_PORTAL) {
+        // WiFi can't connect (wrong creds or unreachable) -> back to portal
+        enter_portal();
+        return;
+      }
       WiFi.reconnect();
-      delay(100);
+      delay(1000);  // retry every 1s instead of every 100ms
       return;
     }
   }
