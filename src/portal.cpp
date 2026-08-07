@@ -139,7 +139,7 @@ static void handle_captive() {
   s_server->send(302, "text/plain", "");
 }
 
-PortalResult portal_run(const char* ap_name, const char* ap_pass, uint32_t timeout_ms) {
+PortalResult portal_run(const char* ap_name, const char* ap_pass, uint32_t timeout_ms, PortalPollFn poll) {
   PortalResult result;
   result.submitted = false;
   s_done = false;
@@ -165,6 +165,7 @@ PortalResult portal_run(const char* ap_name, const char* ap_pass, uint32_t timeo
   while (!s_done && millis() - start < timeout_ms) {
     s_dns->processNextRequest();
     s_server->handleClient();
+    if (poll) poll();
     delay(2);
   }
 

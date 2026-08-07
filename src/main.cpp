@@ -66,10 +66,14 @@ static void handle_reset_config() {
   ESP.restart();
 }
 
+static void poll_serial_during_setup() {
+  serial_console_poll();
+}
+
 static void enter_portal() {
   display_state_goto_setup(&s_ds);
   display_draw_setup(&tft, AP_NAME, AP_PASS);
-  PortalResult r = portal_run(AP_NAME, AP_PASS, PORTAL_TIMEOUT_MS);
+  PortalResult r = portal_run(AP_NAME, AP_PASS, PORTAL_TIMEOUT_MS, poll_serial_during_setup);
   if (r.submitted) {
     config_store_save(&r.cfg);
   }
